@@ -142,6 +142,43 @@ it("prices loaded DeepSeek requests at their own peak or off-peak time, the rest
 	close(peak.amounts.total, 2);
 });
 
+it("keeps an entry flat when peak/off-peak is off", () => {
+	const yuan = settings({ currency: "CNY" });
+	const flat = DEFAULT_PRICE_ENTRIES.map((entry) => ({ ...entry, peak: false }));
+	const ledger: Ledger = {
+		models: {
+			"deepseek/deepseek-flash": {
+				input: 1_000_000,
+				output: 0,
+				cacheRead: 0,
+				cacheWrite: 0,
+				totalTokens: 1_000_000,
+				cost: { input: 0.3, output: 0, cacheRead: 0, cacheWrite: 0, total: 0.3 },
+			},
+		},
+		tools: {},
+	};
+	const items = [
+		{
+			kind: "entry",
+			entry: {
+				model: [
+					{
+						role: "assistant",
+						provider: "deepseek",
+						model: "deepseek-flash",
+						timestamp: bj(2026, 12, 21, 20),
+						usage: { input: 400_000, output: 0, cacheRead: 0, cacheWrite: 0 },
+					},
+				],
+			},
+		},
+	];
+	const { amounts } = ledgerCost(ledger, items, flat, yuan, DEFAULT_RATES);
+	// Off-peak time and no loaded remainder discount: 1M tokens × ¥2 = ¥2.
+	close(amounts.total, 2);
+});
+
 it("prices the newest answer in its own primary currency", () => {
 	const items = [
 		{

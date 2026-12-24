@@ -4,20 +4,17 @@
 import { type Context, defineFacet, invalid, obj } from "@earendil-works/pi-roam/v1";
 import { thingServer } from "@earendil-works/pi-roam/v1/server";
 import { messages } from "./messages.ts";
-import { BillingKind, RatesUpdatedSchema } from "./model/billing.ts";
-import { DEFAULT_PRICE_ENTRIES, PriceEntriesSchema } from "./model/pricing.ts";
-import { CURRENCIES, type CurrencyCode, DEFAULT_RATES, RateMapSchema, roundRate } from "./model/rates.ts";
+import { BillingKind, migrateBillingValue, RatesUpdatedSchema, seedBillingValue } from "./model/billing.ts";
+import { isDeepSeekMatch, PriceEntriesSchema } from "./model/pricing.ts";
+import { CURRENCIES, type CurrencyCode, RateMapSchema, roundRate } from "./model/rates.ts";
 import { piRoamCostPlugin } from "./plugin.ts";
 
 /** The billing thing's values, stored as a value per thing: its prices, rates and when the rates were fetched. */
 const BillingValues = piRoamCostPlugin.thingValue(BillingKind, "values", {
-	version: 1,
+	version: 2,
 	schema: obj({ entries: PriceEntriesSchema, rates: RateMapSchema, ratesUpdatedAt: RatesUpdatedSchema }),
-	empty: {
-		entries: DEFAULT_PRICE_ENTRIES,
-		rates: DEFAULT_RATES,
-		ratesUpdatedAt: null,
-	},
+	empty: seedBillingValue(),
+	migrate: migrateBillingValue,
 });
 
 /** The free sources of rates, tried in this order; each answers `{ rates: { <code>: number } }`, USD as its base. */
@@ -110,8 +107,12 @@ export default defineFacet((host) => {
 			await BillingValues.start(
 				thing,
 				{
-					entries: input.entries?.map((entry) => ({ ...entry })) ?? DEFAULT_PRICE_ENTRIES,
-					rates: input.rates === undefined ? DEFAULT_RATES : { ...input.rates },
+					entries:
+						input.entries?.map((entry) => ({
+							...entry,
+							peak: entry.peak ?? isDeepSeekMatch(entry.match),
+						})) ?? seedBillingValue().entries,
+					rates: input.rates === undefined ? seedBillingValue().rates : { ...input.rates },
 					ratesUpdatedAt: null,
 				},
 				ctx,

@@ -207,6 +207,10 @@ it("edits shared prices and refreshes rates in the global billing settings", asy
 	await stand.screen.findByText("Current rates");
 	// Editing a model's primary-currency price in its sheet.
 	await stand.user.click(await stand.screen.findByRole("button", { name: /deepseek\/deepseek-flash/ }));
+	const match = document.querySelector<HTMLInputElement>("[data-cost-price-match]");
+	assert.ok(match !== null);
+	assert.equal(match.value, "deepseek/deepseek-flash");
+	await stand.screen.findByText("Peak/off-peak pricing");
 	const input = document.querySelector<HTMLInputElement>("[data-cost-price-input]");
 	assert.ok(input !== null);
 	assert.equal(input.value, "2");

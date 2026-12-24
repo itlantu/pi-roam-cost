@@ -98,10 +98,9 @@ export function matchEntry(entries: readonly NativePriceEntry[], key: string): N
 	return undefined;
 }
 
-/** Whether `entry` follows DeepSeek's peak/off-peak schedule (its provider or model name starts with `deepseek`). */
+/** Whether `entry` follows DeepSeek's peak/off-peak schedule (the entry's `peak` setting). */
 export function followsPeakSchedule(entry: NativePriceEntry): boolean {
-	const text = entry.match.endsWith("*") ? entry.match.slice(0, -1) : entry.match;
-	return text.split("/").some((part) => part.toLowerCase().startsWith("deepseek"));
+	return entry.peak === true;
 }
 
 /** The price factor of a request by `entry` that started at `timestamp`: half off-peak for DeepSeek, else one. */

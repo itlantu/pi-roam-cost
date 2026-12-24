@@ -15,12 +15,13 @@ import {
 	RowNote,
 	RowSheet,
 	SettingsIcon,
+	SwitchRow,
 	type ThingSettingsProps,
 	useAction,
 	useMessages,
 	ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { messages } from "../messages.ts";
 import type { BILLING_READ, BillingKind } from "../model/billing.ts";
 import type { NativePriceEntry } from "../model/pricing.ts";
@@ -36,6 +37,7 @@ type PriceDraft = {
 	readonly output: string;
 	readonly cacheRead: string;
 	readonly cacheWrite: string;
+	readonly peak: boolean;
 };
 
 const NEW_PRICE: PriceDraft = {
@@ -46,6 +48,7 @@ const NEW_PRICE: PriceDraft = {
 	output: "",
 	cacheRead: "",
 	cacheWrite: "",
+	peak: false,
 };
 
 function draftOf(entry: NativePriceEntry, index: number): PriceDraft {
@@ -57,6 +60,7 @@ function draftOf(entry: NativePriceEntry, index: number): PriceDraft {
 		output: String(entry.output),
 		cacheRead: String(entry.cacheRead),
 		cacheWrite: String(entry.cacheWrite),
+		peak: entry.peak === true,
 	};
 }
 
@@ -70,7 +74,7 @@ function parseDraft(draft: PriceDraft): NativePriceEntry | undefined {
 	});
 	if (numbers.some((value) => !Number.isFinite(value) || value < 0 || value > 1_000_000_000)) return undefined;
 	const [input, output, cacheRead, cacheWrite] = numbers as [number, number, number, number];
-	return { match, currency: draft.currency, input, output, cacheRead, cacheWrite };
+	return { match, currency: draft.currency, input, output, cacheRead, cacheWrite, peak: draft.peak };
 }
 
 /** The currencies whose rate can be edited by hand (one US dollar is always one dollar). */
@@ -115,6 +119,8 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 	const [priceError, setPriceError] = useState<string | undefined>(undefined);
 	const [ratesDraft, setRatesDraft] = useState<RatesDraft | undefined>(undefined);
 	const [ratesError, setRatesError] = useState<string | undefined>(undefined);
+	const matchId = useId();
+	const matchHintId = useId();
 	const refresh = () => {
 		if (edit === undefined) return;
 		void refreshAction.run((ctx) => edit.refreshRates(ctx));
@@ -240,14 +246,25 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 				>
 					{() => (
 						<div className={styles.editor}>
-							<RowList>
-								<InputRow
-									data={{ "data-cost-price-match": "" }}
-									description={t("priceMatchHint")}
-									label={t("priceMatch")}
-									onChange={(match) => setPriceDraft({ ...priceDraft, match })}
+							<div className={styles.field}>
+								<label className={styles.fieldLabel} htmlFor={matchId}>
+									{t("priceMatch")}
+								</label>
+								<input
+									aria-describedby={matchHintId}
+									autoComplete="off"
+									className={styles.fieldInput}
+									data-cost-price-match=""
+									id={matchId}
+									onChange={(event) => setPriceDraft({ ...priceDraft, match: event.currentTarget.value })}
+									spellCheck={false}
 									value={priceDraft.match}
 								/>
+								<p className={styles.fieldHint} id={matchHintId}>
+									{t("priceMatchHint")}
+								</p>
+							</div>
+							<RowList>
 								<PickRow
 									data={{ "data-cost-price-currency": "" }}
 									label={t("priceCurrency")}
@@ -278,6 +295,13 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 									label={t("costCacheWrite")}
 									onChange={(cacheWrite) => setPriceDraft({ ...priceDraft, cacheWrite })}
 									value={priceDraft.cacheWrite}
+								/>
+								<SwitchRow
+									checked={priceDraft.peak}
+									data={{ "data-cost-price-peak": "" }}
+									description={t("pricePeakLine")}
+									label={t("pricePeakLabel")}
+									onChange={(peak) => setPriceDraft({ ...priceDraft, peak })}
 								/>
 							</RowList>
 							<RowNote>{t("pricePerMillion")}</RowNote>

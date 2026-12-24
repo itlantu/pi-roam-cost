@@ -230,3 +230,44 @@
 	flex-direction: column;
 	gap: var(--semantic-dimension-space-gap-small);
 }
+
+/* A full-width field in the price editor sheet (the model key can be long). */
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	padding-block: var(--semantic-dimension-space-padding-x-small);
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	border-block-end: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.fieldLabel {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.fieldInput {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	padding-block: var(--semantic-dimension-space-padding-xx-small);
+	border: 0;
+	border-block-end: var(--semantic-dimension-border-width-small) dashed var(--semantic-color-border-primary);
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.fieldInput:focus {
+	border-block-end-style: solid;
+	border-block-end-color: var(--semantic-color-focus-ring);
+	outline: none;
+}
+
+.fieldHint {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	line-height: 1.5;
+}
