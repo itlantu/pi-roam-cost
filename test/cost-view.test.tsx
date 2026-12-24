@@ -204,16 +204,22 @@ it("edits shared prices and refreshes rates in the global billing settings", asy
 	const stand = page;
 	stand.render(<ThingPart part="Settings" thing={billing} workspace={pi} />);
 	await stand.screen.findByText("Exchange rates");
-	await stand.screen.findByText("Current rates");
-	// Editing a model's primary-currency price in its sheet.
-	await stand.user.click(await stand.screen.findByRole("button", { name: /deepseek\/deepseek-flash/ }));
+	// The rates are a table with one row per currency.
+	assert.equal(document.querySelector('[data-cost-rate-row="CNY"]')?.textContent, "Chinese yuan (¥)6.711");
+	assert.equal(document.querySelector('[data-cost-rate-row="JPY"]')?.textContent, "Japanese yen (¥)161.815");
+	// Models are grouped by provider, with the model name alone in each row.
+	await stand.screen.findByText("deepseek");
+	await stand.screen.findByText("deepseek-flash");
+	assert.ok(stand.screen.queryByText("deepseek/deepseek-flash") === null);
+	// Editing a model's primary-currency price and its peak/off-peak switch in the sheet.
+	await stand.user.click(await stand.screen.findByRole("button", { name: /^deepseek-flash/ }));
 	const match = document.querySelector<HTMLInputElement>("[data-cost-price-match]");
 	assert.ok(match !== null);
 	assert.equal(match.value, "deepseek/deepseek-flash");
-	await stand.screen.findByText("Peak/off-peak pricing");
 	const input = document.querySelector<HTMLInputElement>("[data-cost-price-input]");
 	assert.ok(input !== null);
 	assert.equal(input.value, "2");
+	await stand.screen.findByText("Peak/off-peak pricing");
 	await stand.user.clear(input);
 	await stand.user.type(input, "2.5");
 	const save = document.querySelector<HTMLButtonElement>("[data-cost-price-save]");
@@ -221,7 +227,11 @@ it("edits shared prices and refreshes rates in the global billing settings", asy
 	await stand.user.click(save);
 	await waitFor(() => assert.equal(document.querySelector("[data-cost-price-input]"), null));
 	await waitFor(() =>
-		assert.ok(stand.screen.queryByText("CNY/M: input 2.5 · output 8 · cache read 0.04 · cache write 0") !== null),
+		assert.ok(
+			document
+				.querySelector('[data-cost-price="deepseek/deepseek-flash"]')
+				?.textContent?.includes("CNY/M: input 2.5 · output 8 · cache read 0.04 · cache write 0"),
+		),
 	);
 	// Refreshing the shared rates from the server (the stand-in updates the time).
 	await stand.user.click(await stand.screen.findByRole("button", { name: "Update exchange rates" }));

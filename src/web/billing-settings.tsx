@@ -1,11 +1,13 @@
-// The Pi's global billing settings thing ("Global settings → Billing settings"): the shared exchange rates (editable,
-// or fetched from the internet on the server) and the models priced in their own primary currency (DeepSeek's Chinese
-// official channel in yuan by default). Edited here by an Editor of the thing; everyone in the Pi reads it.
+// The Pi's global billing settings thing ("Global settings → Billing settings"): the shared exchange rates (a table,
+// editable or fetched from the internet on the server) and the models priced in their own primary currency, grouped by
+// provider (DeepSeek's Chinese official channel in yuan by default). Edited here by an Editor of the thing; everyone in
+// the Pi reads it.
 
 import { Stack } from "@earendil-works/elanor-react";
 import {
 	ActionRow,
 	AddIcon,
+	EditIcon,
 	ErrorLine,
 	InputRow,
 	PickRow,
@@ -77,6 +79,34 @@ function parseDraft(draft: PriceDraft): NativePriceEntry | undefined {
 	return { match, currency: draft.currency, input, output, cacheRead, cacheWrite, peak: draft.peak };
 }
 
+/** One provider's price entries, in table order. */
+type PriceGroup = {
+	readonly provider: string;
+	readonly items: readonly { readonly entry: NativePriceEntry; readonly index: number }[];
+};
+
+/** The entries grouped by the provider part of their key (the text before the first `/`). */
+function groupedEntries(entries: readonly NativePriceEntry[]): readonly PriceGroup[] {
+	const groups = new Map<string, { readonly entry: NativePriceEntry; readonly index: number }[]>();
+	entries.forEach((entry, index) => {
+		const slash = entry.match.indexOf("/");
+		const provider = slash > 0 ? entry.match.slice(0, slash) : entry.match;
+		let list = groups.get(provider);
+		if (list === undefined) {
+			list = [];
+			groups.set(provider, list);
+		}
+		list.push({ entry, index });
+	});
+	return [...groups].map(([provider, items]) => ({ provider, items }));
+}
+
+/** The model part of a price entry's key (the text after the first `/`). */
+function modelName(match: string): string {
+	const slash = match.indexOf("/");
+	return slash > 0 ? match.slice(slash + 1) : match;
+}
+
 /** The currencies whose rate can be edited by hand (one US dollar is always one dollar). */
 const EDITABLE_RATES = ["CNY", "EUR", "JPY", "GBP", "HKD", "TWD"] as const;
 type EditableRate = (typeof EDITABLE_RATES)[number];
@@ -121,6 +151,7 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 	const [ratesError, setRatesError] = useState<string | undefined>(undefined);
 	const matchId = useId();
 	const matchHintId = useId();
+	const groups = groupedEntries(entries);
 	const refresh = () => {
 		if (edit === undefined) return;
 		void refreshAction.run((ctx) => edit.refreshRates(ctx));
@@ -163,27 +194,38 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 			setRatesDraft(undefined);
 		});
 	};
-	const rateList = CURRENCIES.filter(({ code }) => code !== "USD")
-		.map(({ code }) => `${code} ${formatRate(rates[code])}`)
-		.join(" · ");
 	return (
 		<Stack data-cost-billing="" gap="xxSmall">
 			<RowHeading>{t("ratesHeading")}</RowHeading>
-			<RowList>
-				<ValueRow
-					data={{ "data-cost-rate-summary": "" }}
-					description={t("ratesPerDollar", rateList)}
-					label={t("ratesCurrent")}
-					{...(edit === undefined
-						? {}
-						: {
-								onChoose: () => {
-									setRatesError(undefined);
-									setRatesDraft(ratesDraftOf(rates));
-								},
-							})}
-				/>
-				{edit === undefined ? null : (
+			<div className={styles.ratesTableWrap}>
+				<table className={styles.ratesTable} data-cost-rates-table="">
+					<thead>
+						<tr>
+							<th scope="col">{t("currency")}</th>
+							<th scope="col">{t("ratesPerDollar")}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{CURRENCIES.map(({ code, label }) => (
+							<tr data-cost-rate-row={code} key={code}>
+								<td>{t(label)}</td>
+								<td className={styles.rateValue}>{formatRate(rates[code])}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			{edit === undefined ? null : (
+				<RowList>
+					<ActionRow
+						data={{ "data-cost-rate-edit": "" }}
+						Icon={EditIcon}
+						label={t("ratesEditAction")}
+						onChoose={() => {
+							setRatesError(undefined);
+							setRatesDraft(ratesDraftOf(rates));
+						}}
+					/>
 					<ActionRow
 						data={{ "data-cost-update-rates": "" }}
 						disabled={refreshAction.pending}
@@ -191,38 +233,52 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 						label={t("updateRates")}
 						onChoose={refresh}
 					/>
-				)}
-			</RowList>
+				</RowList>
+			)}
 			<ErrorLine text={refreshAction.error} />
 			<RowNote data={{ "data-cost-rates-status": "" }}>
 				{ratesUpdatedAt === null ? t("ratesNever") : t("ratesUpdated", new Date(ratesUpdatedAt).toLocaleString())}
 			</RowNote>
 			<RowHeading>{t("pricesHeading")}</RowHeading>
-			<RowList>
-				{entries.map((entry, index) => (
-					<ValueRow
-						data={{ "data-cost-price": entry.match }}
-						description={t(
-							"priceValue",
-							entry.currency,
-							String(entry.input),
-							String(entry.output),
-							String(entry.cacheRead),
-							String(entry.cacheWrite),
-						)}
-						key={`${entry.match}-${index}`}
-						label={entry.match}
-						{...(edit === undefined
-							? {}
-							: {
-									onChoose: () => {
-										setPriceError(undefined);
-										setPriceDraft(draftOf(entry, index));
-									},
-								})}
-					/>
-				))}
-				{edit === undefined ? null : (
+			{groups.map((group) => (
+				<section className={styles.priceGroup} data-cost-price-group={group.provider} key={group.provider}>
+					<h4 className={styles.providerHeading}>{group.provider}</h4>
+					<RowList>
+						{group.items.map(({ entry, index }) => (
+							<ValueRow
+								data={{ "data-cost-price": entry.match }}
+								description={
+									<span className={styles.priceSummary}>
+										<span>
+											{t(
+												"priceValue",
+												entry.currency,
+												String(entry.input),
+												String(entry.output),
+												String(entry.cacheRead),
+												String(entry.cacheWrite),
+											)}
+										</span>
+										{entry.peak === true ? <span className={styles.tag}>{t("pricePeakTag")}</span> : null}
+									</span>
+								}
+								key={`${entry.match}-${index}`}
+								label={modelName(entry.match)}
+								{...(edit === undefined
+									? {}
+									: {
+											onChoose: () => {
+												setPriceError(undefined);
+												setPriceDraft(draftOf(entry, index));
+											},
+										})}
+							/>
+						))}
+					</RowList>
+				</section>
+			))}
+			{edit === undefined ? null : (
+				<RowList>
 					<ActionRow
 						data={{ "data-cost-price-add": "" }}
 						Icon={AddIcon}
@@ -232,9 +288,13 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 							setPriceDraft({ ...NEW_PRICE });
 						}}
 					/>
-				)}
-			</RowList>
-			<RowNote data={{ "data-cost-prices-note": "" }}>{t("pricesNote")}</RowNote>
+				</RowList>
+			)}
+			<div className={styles.notes} data-cost-prices-note="">
+				<p className={styles.noteLine}>{t("pricesNote")}</p>
+				<p className={styles.noteLine}>{t("pricesMatchNote")}</p>
+				<p className={styles.noteLine}>{t("pricesPeakNote")}</p>
+			</div>
 			<ErrorLine text={entriesAction.error} />
 			{priceDraft === undefined ? null : (
 				<RowSheet
@@ -343,8 +403,12 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 									<InputRow
 										data={{ "data-cost-rate-input": code }}
 										key={code}
-										label={code}
-										onChange={(text) => setRatesDraft({ ...ratesDraft, [code]: text })}
+										label={t(CURRENCIES.find((currency) => currency.code === code)?.label ?? "currency")}
+										onChange={(text) =>
+											setRatesDraft((current) =>
+												current === undefined ? current : { ...current, [code]: text },
+											)
+										}
 										value={ratesDraft[code]}
 									/>
 								))}

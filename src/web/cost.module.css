@@ -231,6 +231,97 @@
 	gap: var(--semantic-dimension-space-gap-small);
 }
 
+/* The exchange rates table in the global billing settings. */
+.ratesTableWrap {
+	overflow-x: auto;
+	margin-block-end: var(--semantic-dimension-space-gap-small);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.ratesTable {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+	font-variant-numeric: tabular-nums;
+}
+
+.ratesTable th {
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	border-block-end: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	font-weight: var(--semantic-font-weight-ui-selected);
+	text-align: start;
+}
+
+.ratesTable td {
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-primary);
+}
+
+.ratesTable tbody tr + tr td {
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.ratesTable th:last-child,
+.ratesTable td:last-child {
+	text-align: end;
+}
+
+/* Model prices grouped by provider. */
+.priceGroup {
+	display: flex;
+	flex-direction: column;
+}
+
+.providerHeading {
+	margin: 0;
+	padding-block: var(--semantic-dimension-space-padding-x-small) 0;
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+.priceSummary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-inline-size: 0;
+}
+
+.tag {
+	flex: none;
+	padding-inline: var(--semantic-dimension-space-padding-x-small);
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-background-fill-secondary);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	white-space: nowrap;
+}
+
+/* The short notes under the price list, one sentence group per line. */
+.notes {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+}
+
+.noteLine {
+	margin: 0;
+	line-height: 1.6;
+}
+
 /* A full-width field in the price editor sheet (the model key can be long). */
 .field {
 	display: flex;
