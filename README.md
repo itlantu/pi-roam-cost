@@ -17,7 +17,7 @@ The plugin seeds one thing of kind `pi-roam-cost.billing` in Global, named Billi
 - Model primary-currency prices: prices per million tokens. When a key in the spend ledger matches a rule, the plugin prices the tokens at these prices in the model's own currency without an exchange rate. A rule is the full key or a prefix ending with `*`, for example `deepseek/deepseek-flash` or `deepseek/deepseek-v4-flash*`.
 - Shared exchange rates: units of each currency for 1 US dollar, to three decimal places. You can edit them by hand or refresh them on the server from the internet. Every page on the Pi reads the same rates.
 
-DeepSeek models use the official peak/off-peak schedule. The price table stores peak-hour prices. The plugin checks the start time of each loaded message: peak hours are Beijing time Monday to Friday 09:00–12:00 and 14:00–18:00, on days that are not Chinese statutory holidays. All other times, weekends and Chinese statutory holidays all day are off-peak and cost half the peak price. Tokens in the ledger without a loaded message have no known request time, so they are priced at peak.
+Each price entry has a Peak/off-peak pricing switch. With it on, the entry's prices are peak-hour prices and the plugin checks the start time of each loaded message: peak hours are Beijing time Monday to Friday 09:00–12:00 and 14:00–18:00, on days that are not Chinese statutory holidays. All other times, weekends and Chinese statutory holidays all day are off-peak and cost half the peak price. Tokens in the ledger without a loaded message have no known request time, so they are priced at peak. DeepSeek entries turn the switch on by default.
 
 The holiday table comes from holiday-cn and covers 2024–2027. Dates outside the table follow the weekday rule. Update the table in `src/core/schedule.ts` when a new year's schedule is published.
 
@@ -89,7 +89,7 @@ npm run test:page             # page stand-in tests
 - 模型主货币价格：按每百万 Token 填写单价。用量账本中的键与规则匹配时，插件按 Token 数和主货币单价直接计费，不经过汇率。规则支持完整键，例如 `deepseek/deepseek-flash`。也支持以 `*` 结尾的前缀，例如 `deepseek/deepseek-v4-flash*`。
 - 共享汇率：保存 1 美元折合各货币的金额，精确到 3 位小数。你可以手动修改，也可以在服务端联网更新。同一 Pi 上的所有页面读取同一份汇率。
 
-DeepSeek 模型按官方峰谷规则计费。价格表中的 DeepSeek 单价是高峰时段价格。插件按每条已加载消息的请求开始时间判断峰谷。北京时间周一至周五的 9:00～12:00 和 14:00～18:00 为高峰时段。当天是中国法定节假日时，全天按空闲时段计算；周末也按空闲时段计算。其余时间同样按空闲时段计算，费用为高峰价的 50%。账本中有部分 Token 没有对应的已加载消息，这些 Token 无法判断请求时间，按高峰价计算。
+每条价格都有“峰谷计价”开关。开启后，表中的单价是高峰时段价格，插件按每条已加载消息的请求开始时间判断峰谷。北京时间周一至周五的 9:00～12:00 和 14:00～18:00 为高峰时段。当天是中国法定节假日时，全天按空闲时段计算；周末也按空闲时段计算。其余时间同样按空闲时段计算，费用为高峰价的 50%。账本中有部分 Token 没有对应的已加载消息，这些 Token 无法判断请求时间，按高峰价计算。DeepSeek 条目默认开启这个开关。
 
 节假日表来自 holiday-cn，覆盖 2024 年～2027 年。未收录的日期按普通工作日判断。新一年的放假安排发布后，请更新 `src/core/schedule.ts` 中的表。
 
