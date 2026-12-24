@@ -249,15 +249,18 @@ export function BillingSettings({ held, readOnly }: ThingSettingsProps<typeof Bi
 								data={{ "data-cost-price": entry.match }}
 								description={
 									<span className={styles.priceSummary}>
-										<span>
-											{t(
-												"priceValue",
-												entry.currency,
-												String(entry.input),
-												String(entry.output),
-												String(entry.cacheRead),
-												String(entry.cacheWrite),
-											)}
+										<span className={styles.priceUnit}>{t("priceUnit", entry.currency)}</span>
+										<span className={styles.priceItem}>
+											{t("costInput")} {String(entry.input)}
+										</span>
+										<span className={styles.priceItem}>
+											{t("costOutput")} {String(entry.output)}
+										</span>
+										<span className={styles.priceItem}>
+											{t("costCacheRead")} {String(entry.cacheRead)}
+										</span>
+										<span className={styles.priceItem}>
+											{t("costCacheWrite")} {String(entry.cacheWrite)}
 										</span>
 										{entry.peak === true ? <span className={styles.tag}>{t("pricePeakTag")}</span> : null}
 									</span>

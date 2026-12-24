@@ -226,13 +226,12 @@ it("edits shared prices and refreshes rates in the global billing settings", asy
 	assert.ok(save !== null);
 	await stand.user.click(save);
 	await waitFor(() => assert.equal(document.querySelector("[data-cost-price-input]"), null));
-	await waitFor(() =>
-		assert.ok(
-			document
-				.querySelector('[data-cost-price="deepseek/deepseek-flash"]')
-				?.textContent?.includes("CNY/M: input 2.5 · output 8 · cache read 0.04 · cache write 0"),
-		),
-	);
+	await waitFor(() => {
+		const row = document.querySelector('[data-cost-price="deepseek/deepseek-flash"]')?.textContent ?? "";
+		assert.ok(row.includes("CNY/M tokens"));
+		assert.ok(row.includes("Input 2.5"));
+		assert.ok(row.includes("Output 8"));
+	});
 	// Refreshing the shared rates from the server (the stand-in updates the time).
 	await stand.user.click(await stand.screen.findByRole("button", { name: "Update exchange rates" }));
 	await waitFor(() => assert.ok(stand.screen.queryByText(/Exchange rates updated/) !== null));

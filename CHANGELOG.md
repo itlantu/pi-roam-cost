@@ -1,3 +1,10 @@
+## [0.2.1]
+
+### Fixed
+
+- Billing settings: the exchange-rate table and model price groups now span the full settings width.
+- Model price details wrap as complete items, with the peak/off-peak tag kept beside them.
+
 ## [0.2.0]
 
 ### Added

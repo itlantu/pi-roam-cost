@@ -50,8 +50,7 @@ export const messages = piRoamCostPlugin.messages({
 		pricePeakLine: "Off-peak hours follow DeepSeek's official schedule and cost 50% of the peak price.",
 		pricePeakTag: "Peak/off-peak",
 		addPrice: "Add a model price",
-		priceValue: (currency: string, input: string, output: string, cacheRead: string, cacheWrite: string) =>
-			`${currency}/M: input ${input} · output ${output} · cache read ${cacheRead} · cache write ${cacheWrite}`,
+		priceUnit: (currency: string) => `${currency}/M tokens`,
 		priceMatch: "Model key",
 		priceMatchHint: "provider/model, or a prefix ending with * (e.g. deepseek/*)",
 		priceCurrency: "Primary currency",
@@ -119,8 +118,7 @@ export const messages = piRoamCostPlugin.messages({
 		pricePeakLine: "开启后按 DeepSeek 官方峰谷时段计费，空闲时段按高峰价的 50% 计算。",
 		pricePeakTag: "峰谷",
 		addPrice: "添加模型价格",
-		priceValue: (currency: string, input: string, output: string, cacheRead: string, cacheWrite: string) =>
-			`${currency}/百万：输入 ${input} · 输出 ${output} · 缓存读 ${cacheRead} · 缓存写 ${cacheWrite}`,
+		priceUnit: (currency: string) => `${currency}/百万 Token`,
 		priceMatch: "模型键",
 		priceMatchHint: "provider/model，或以 * 结尾的前缀（如 deepseek/*）",
 		priceCurrency: "主货币",

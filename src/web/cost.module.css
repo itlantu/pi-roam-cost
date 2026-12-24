@@ -233,6 +233,8 @@
 
 /* The exchange rates table in the global billing settings. */
 .ratesTableWrap {
+	align-self: stretch;
+	inline-size: 100%;
 	overflow-x: auto;
 	margin-block-end: var(--semantic-dimension-space-gap-small);
 	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
@@ -275,6 +277,8 @@
 .priceGroup {
 	display: flex;
 	flex-direction: column;
+	align-self: stretch;
+	inline-size: 100%;
 }
 
 .providerHeading {
@@ -291,8 +295,17 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--semantic-dimension-space-gap-x-small);
+	column-gap: var(--semantic-dimension-space-gap-small);
+	row-gap: var(--semantic-dimension-space-gap-xx-small);
 	min-inline-size: 0;
+}
+
+.priceUnit {
+	color: var(--semantic-color-text-secondary);
+}
+
+.priceItem {
+	white-space: nowrap;
 }
 
 .tag {
@@ -310,6 +323,7 @@
 .notes {
 	display: flex;
 	flex-direction: column;
+	align-self: stretch;
 	gap: var(--semantic-dimension-space-gap-xx-small);
 	padding-inline: var(--semantic-dimension-space-padding-small);
 	color: var(--semantic-color-text-secondary);
