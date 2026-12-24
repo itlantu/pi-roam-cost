@@ -68,8 +68,8 @@ function ConversationCost({ model }: { readonly model: FigureModel }) {
 	const items = useSyncExternalStore(model.subscribe, () => model.items());
 	const { entries, rates } = billing;
 	const { amounts, tokens } = useMemo(
-		() => ledgerCost(ledger, entries, settings, rates),
-		[ledger, entries, settings, rates],
+		() => ledgerCost(ledger, items, entries, settings, rates),
+		[ledger, items, entries, settings, rates],
 	);
 	const last = useMemo(() => lastAnswerCost(items, entries, settings, rates), [items, entries, settings, rates]);
 	const loading = state !== "ready";

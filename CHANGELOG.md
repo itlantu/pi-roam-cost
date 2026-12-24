@@ -1,3 +1,16 @@
+## [0.2.0]
+
+### Added
+
+- DeepSeek peak/off-peak pricing: each loaded request is priced at its own start time in Beijing time (off-peak
+  weekdays outside 09:00–12:00 and 14:00–18:00, weekends and Chinese statutory holidays are half price); tokens the
+  ledger counts without a loaded message fall back to peak prices.
+- `src/core/schedule.ts`: DeepSeek's peak schedule with the Chinese statutory holidays for 2024–2027.
+
+### Changed
+
+- README is bilingual (English and Chinese) with a `|-` directory tree.
+
 ## [0.1.0]
 
 ### Added

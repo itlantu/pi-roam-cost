@@ -42,14 +42,15 @@ export const messages = piRoamCostPlugin.messages({
 		settingsGlobalNote: "Model prices and exchange rates are shared in Global settings → Billing settings.",
 		pricesHeading: "Model primary-currency prices",
 		pricesNote:
-			"Models matching a key below (provider/model, as kept in the spend ledger; a trailing * matches a prefix) are priced from their tokens at these prices in their own currency, without an exchange rate. Other models use the catalog's US dollar price times the rate.",
+			"Models matching a key below (provider/model, as kept in the spend ledger; a trailing * matches a prefix) are priced from their tokens at these prices in their own currency, without an exchange rate. DeepSeek models follow its official peak/off-peak schedule: these are peak-hour prices, and off-peak requests (Beijing time weekdays outside 09:00–12:00 and 14:00–18:00, weekends and Chinese statutory holidays) cost half. Other models use the catalog's US dollar price times the shared rate.",
 		addPrice: "Add a model price",
 		priceValue: (currency: string, input: string, output: string, cacheRead: string, cacheWrite: string) =>
 			`${currency}/M: input ${input} · output ${output} · cache read ${cacheRead} · cache write ${cacheWrite}`,
 		priceMatch: "Model key",
 		priceMatchHint: "provider/model, or a prefix ending with * (e.g. deepseek/*)",
 		priceCurrency: "Primary currency",
-		pricePerMillion: "Prices are per million tokens, in the primary currency. Empty: 0.",
+		pricePerMillion:
+			"Prices are per million tokens, in the primary currency (DeepSeek: peak-hour prices; off-peak is half). Empty: 0.",
 		priceInvalid: "Enter a model key and prices of zero or more.",
 		priceSave: "Save",
 		priceDelete: "Delete",
@@ -105,14 +106,14 @@ export const messages = piRoamCostPlugin.messages({
 		settingsGlobalNote: "模型价格和汇率由 全局设置 → 计费设置 统一维护，所有人生效。",
 		pricesHeading: "模型主货币价格",
 		pricesNote:
-			"匹配下列键（用量账本里的 provider/model，结尾 * 表示前缀匹配）的模型会按其 token 数和这里的主货币单价直接计价，不经过汇率；其余模型仍按模型目录的美元价乘以汇率。",
+			"匹配下列键（用量账本里的 provider/model，结尾 * 表示前缀匹配）的模型会按其 token 数和这里的主货币单价直接计价，不经过汇率。DeepSeek 模型按官方峰谷规则计费：这里填的是高峰时段单价，空闲时段的请求（北京时间工作日 9:00–12:00、14:00–18:00 之外，以及周末和中国法定节假日全天）按半价计算；其余模型仍按模型目录的美元价乘以共享汇率。",
 		addPrice: "添加模型价格",
 		priceValue: (currency: string, input: string, output: string, cacheRead: string, cacheWrite: string) =>
 			`${currency}/百万 tokens：输入 ${input} · 输出 ${output} · 缓存命中 ${cacheRead} · 缓存写入 ${cacheWrite}`,
 		priceMatch: "模型键",
 		priceMatchHint: "provider/model，或以 * 结尾的前缀（如 deepseek/*）",
 		priceCurrency: "主货币",
-		pricePerMillion: "单价按每百万 token、主货币计；留空按 0。",
+		pricePerMillion: "单价按每百万 token、主货币计（DeepSeek 为高峰时段价，空闲时段半价）；留空按 0。",
 		priceInvalid: "请输入模型键和大于等于 0 的单价。",
 		priceSave: "保存",
 		priceDelete: "删除",
